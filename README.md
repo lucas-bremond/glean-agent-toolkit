@@ -384,7 +384,7 @@ result = messages(id_type="CHANNEL_NAME", id="general", datasource="SLACK")
 result = messages(id_type="CHANNEL_NAME", id="engineering", datasource="MICROSOFTTEAMS")
 
 # Retrieve a specific thread
-result = messages(id_type="THREAD_ID", id="C12345678.1234567890")
+result = messages(id_type="THREAD_ID", id="C12345678.1234567890", datasource="SLACK")
 ```
 
 ## Creating Custom Tools with `@tool_spec`

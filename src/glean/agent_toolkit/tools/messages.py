@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, TypedDict
+import os
+from typing import Annotated, Any, Literal, TypedDict
 
+import httpx
 from pydantic import Field
 
-import glean.agent_toolkit.tools._common as common
 from glean.agent_toolkit.decorators import tool_spec
-from glean.api_client import models
 
 
 class MessagesSuccess(TypedDict):
     """Successful messages result payload."""
 
-    result: models.MessagesResponse
+    result: dict[str, Any]
 
 
 class MessagesError(TypedDict):
@@ -22,6 +22,72 @@ class MessagesError(TypedDict):
 
     error: str
     result: None
+
+
+def _make_messages_request(
+    id_type: str,
+    id: str,
+    datasource: str,
+    include_root_message: bool | None = None,
+    direction: str | None = None,
+    timestamp_millis: int | None = None,
+) -> dict[str, Any]:
+    """Make a direct HTTP request to the Glean Messages API.
+
+    This bypasses the SDK's strict Pydantic model validation which fails when
+    the API returns lowercase enum values (e.g., 'lt' instead of 'LT').
+
+    Args:
+        id_type (str): The type of ID (CHANNEL_NAME, THREAD_ID, CONVERSATION_ID).
+        id (str): The ID corresponding to the id_type.
+        datasource (str): The data source type (SLACK, MICROSOFTTEAMS, etc.).
+        include_root_message (bool | None, optional): Whether to include the root message.
+            Defaults to None.
+        direction (str | None, optional): The direction of results (OLDER, NEWER).
+            Defaults to None.
+        timestamp_millis (int | None, optional): The reference timestamp in milliseconds.
+            Defaults to None.
+
+    Returns:
+        dict[str, Any]: The raw API response as a dictionary.
+
+    Raises:
+        ValueError: If required environment variables are not set.
+        httpx.HTTPStatusError: If the API returns an error status code.
+    """
+    instance = os.getenv("GLEAN_INSTANCE")
+    api_token = os.getenv("GLEAN_API_TOKEN")
+
+    if not api_token or not instance:
+        raise ValueError("GLEAN_API_TOKEN and GLEAN_INSTANCE environment variables are required")
+
+    url = f"https://{instance}-be.glean.com/rest/api/v1/messages"
+
+    # Build request body
+    body: dict[str, Any] = {
+        "idType": id_type,
+        "id": id,
+        "datasource": datasource,
+    }
+
+    if include_root_message is not None:
+        body["includeRootMessage"] = include_root_message
+
+    if direction is not None:
+        body["direction"] = direction
+
+    if timestamp_millis is not None:
+        body["timestampMillis"] = timestamp_millis
+
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "Content-Type": "application/json",
+    }
+
+    with httpx.Client() as client:
+        response = client.post(url, json=body, headers=headers)
+        response.raise_for_status()
+        return response.json()
 
 
 @tool_spec(
@@ -60,12 +126,12 @@ def messages(
         ),
     ],
     datasource: Annotated[
-        Literal["SLACK", "MICROSOFTTEAMS"] | None,
+        Literal["SLACK", "SLACKENTGRID", "MICROSOFTTEAMS", "GCHAT", "FACEBOOKWORKPLACE"],
         Field(
-            description=("The type of the data source. Defaults to SLACK if not specified."),
+            description="The type of the data source.",
             examples=["SLACK", "MICROSOFTTEAMS"],
         ),
-    ] = None,
+    ],
     include_root_message: Annotated[
         bool | None,
         Field(
@@ -93,11 +159,13 @@ def messages(
 ) -> MessagesSuccess | MessagesError:
     """Retrieve messages from chat platforms.
 
+    This tool uses direct HTTP requests to bypass the SDK's strict Pydantic
+    model validation, which fails when the API returns lowercase enum values.
+
     Args:
         id_type (Literal["CHANNEL_NAME", "THREAD_ID", "CONVERSATION_ID"]): The type of ID.
         id (str): The ID corresponding to the id_type.
-        datasource (Literal["SLACK", "MICROSOFTTEAMS"] | None, optional): The data source type.
-            Defaults to None (SLACK).
+        datasource (str): The type of data source (SLACK, SLACKENTGRID, MICROSOFTTEAMS, etc.).
         include_root_message (bool | None, optional): Whether to include root message.
             Defaults to None.
         direction (Literal["OLDER", "NEWER"] | None, optional): The direction of results.
@@ -109,21 +177,17 @@ def messages(
         MessagesSuccess | MessagesError: The result containing messages or an error.
     """
     try:
-        with common.api_client() as g_client:
-            # Map string literals to enum values
-            id_type_enum = models.IDType(id_type)
-            datasource_enum = models.Datasource(datasource) if datasource else None
-            direction_enum = models.Direction(direction) if direction else None
-
-            result = g_client.client.messages.retrieve(
-                id_type=id_type_enum,
-                id=id,
-                datasource=datasource_enum,
-                include_root_message=include_root_message,
-                direction=direction_enum,
-                timestamp_millis=timestamp_millis,
-            )
-
+        result = _make_messages_request(
+            id_type=id_type,
+            id=id,
+            datasource=datasource,
+            include_root_message=include_root_message,
+            direction=direction,
+            timestamp_millis=timestamp_millis,
+        )
         return {"result": result}
+    except httpx.HTTPStatusError as e:
+        error_body = e.response.text
+        return {"error": f"API error ({e.response.status_code}): {error_body}", "result": None}
     except Exception as e:
         return {"error": str(e), "result": None}
