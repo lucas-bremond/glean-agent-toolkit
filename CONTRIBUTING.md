@@ -73,14 +73,14 @@ The project uses `mise` to manage development tasks. Here are the available task
 
 ### Examples and Utilities
 
-| Task                   | Description                                     |
-| ---------------------- | ----------------------------------------------- |
-| `mise run spell:check` | Check spelling                                  |
-| `mise run spell:fix`   | Fix spelling                                    |
-| `mise run clean`       | Clean build artifacts                           |
-| `mise run build`       | Build the package                               |
-| `mise run release`     | Create a new release (version bump + changelog) |
-| `mise run security:audit` | Run dependency vulnerability audit (pip-audit) |
+| Task                      | Description                                     |
+| ------------------------- | ----------------------------------------------- |
+| `mise run spell:check`    | Check spelling                                  |
+| `mise run spell:fix`      | Fix spelling                                    |
+| `mise run clean`          | Clean build artifacts                           |
+| `mise run build`          | Build the package                               |
+| `mise run release`        | Create a new release (version bump + changelog) |
+| `mise run security:audit` | Run dependency vulnerability audit (pip-audit)  |
 
 ## Pull Request Process
 

@@ -187,6 +187,7 @@ The toolkit comes with a suite of production-ready tools that connect to various
 - `code_search`: Search your company's source code repositories
 - `gmail_search`: Search Gmail messages and conversations
 - `outlook_search`: Search Outlook mail and calendar items
+- `messages`: Retrieve messages from chat platforms like Slack and Microsoft Teams
 
 ### Web Research with Context
 
@@ -365,6 +366,25 @@ calendar_tool = calendar_search.as_langchain_tool()
 # "Find emails about the product launch from last month"
 # "Show me my meetings with the design team this week"
 # "Search for messages containing budget discussions"
+```
+
+#### Chat Platform Messages
+
+```python
+from glean.agent_toolkit.tools import messages
+
+# Retrieve messages from Slack and Microsoft Teams
+messages_tool = messages.as_langchain_tool()
+
+# Example usage:
+# Retrieve messages from a Slack channel
+result = messages(id_type="CHANNEL_NAME", id="general", datasource="SLACK")
+
+# Retrieve messages from a Teams channel
+result = messages(id_type="CHANNEL_NAME", id="engineering", datasource="MICROSOFTTEAMS")
+
+# Retrieve a specific thread
+result = messages(id_type="THREAD_ID", id="C12345678.1234567890")
 ```
 
 ## Creating Custom Tools with `@tool_spec`

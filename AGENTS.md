@@ -7,7 +7,7 @@ This project contains the **Glean Agent Toolkit**, a Python package used to inte
 1. Install the prerequisites:
    - [uv](https://github.com/astral-sh/uv)
    - [mise](https://mise.jdx.dev/)
- 2. Run `mise run setup` to create the `.venv` and install all development, test, lint and typing dependencies via `uv`.
+2. Run `mise run setup` to create the `.venv` and install all development, test, lint and typing dependencies via `uv`.
 
 Environment variables `GLEAN_API_TOKEN` and `GLEAN_INSTANCE` must be set to interact with Glean or regenerate VCR cassettes.
 
@@ -15,20 +15,20 @@ Environment variables `GLEAN_API_TOKEN` and `GLEAN_INSTANCE` must be set to inte
 
 The repository uses **mise**. Key commands include:
 
-| Task | Description |
-|------|-------------|
-| `mise run test` | Run unit tests |
-| `mise run test:watch` | Run tests in watch mode |
-| `mise run test:cov` | Run tests with coverage |
-| `mise run test:all` | Run tests, apply lint fixes, and run pyright |
-| `mise run lint` | Run Ruff, formatting checks and pyright |
-| `mise run lint:diff` | Lint only changed files |
-| `mise run lint:fix` | Apply Ruff fixes and formatting |
-| `mise run format` | Format code using Ruff formatter |
-| `mise run spell:check` | Check spelling |
-| `mise run clean` | Remove build artifacts |
-| `mise run build` | Build the package |
-| `mise run release` | Bump version and generate the changelog |
+| Task                   | Description                                  |
+| ---------------------- | -------------------------------------------- |
+| `mise run test`        | Run unit tests                               |
+| `mise run test:watch`  | Run tests in watch mode                      |
+| `mise run test:cov`    | Run tests with coverage                      |
+| `mise run test:all`    | Run tests, apply lint fixes, and run pyright |
+| `mise run lint`        | Run Ruff, formatting checks and pyright      |
+| `mise run lint:diff`   | Lint only changed files                      |
+| `mise run lint:fix`    | Apply Ruff fixes and formatting              |
+| `mise run format`      | Format code using Ruff formatter             |
+| `mise run spell:check` | Check spelling                               |
+| `mise run clean`       | Remove build artifacts                       |
+| `mise run build`       | Build the package                            |
+| `mise run release`     | Bump version and generate the changelog      |
 
 Special tasks exist to manage VCR cassettes used in tests:
 
@@ -41,6 +41,22 @@ Special tasks exist to manage VCR cassettes used in tests:
 - Docstrings follow the **Google** style as configured in `pyproject.toml`.
 - Type checking is performed with **pyright**.
 - Tools should be implemented using the `@tool_spec` decorator found in `glean.agent_toolkit.decorators`. See existing tools under `src/glean/agent_toolkit/tools` for examples.
+
+## Available Tools
+
+The toolkit provides the following pre-built tools:
+
+| Tool              | Description                                                 |
+| ----------------- | ----------------------------------------------------------- |
+| `search`          | Search company knowledge base for documents and information |
+| `read_document`   | Read full content of a document by ID or URL                |
+| `web_search`      | Search the public web for external information              |
+| `calendar_search` | Find meetings and calendar events                           |
+| `employee_search` | Search for employees by name, team, or expertise            |
+| `code_search`     | Search company source code repositories                     |
+| `gmail_search`    | Search Gmail messages and conversations                     |
+| `outlook_search`  | Search Outlook mail and calendar items                      |
+| `messages`        | Retrieve messages from Slack and Microsoft Teams            |
 
 ## Contribution Process
 
